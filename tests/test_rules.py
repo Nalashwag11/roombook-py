@@ -81,3 +81,15 @@ def test_daily_limit_two_per_student(rooms):
 
 def test_over_capacity(rooms):
     assert OVER_CAPACITY in validate_booking(booking(size=5), rooms[0], [])
+
+
+def test_back_to_back_is_not_an_overlap():
+    # R3: 10:00-11:00 and 11:00-12:00 do not overlap, in either order
+    assert not overlaps(at(SUNDAY, "10:00"), at(SUNDAY, "11:00"), at(SUNDAY, "11:00"), at(SUNDAY, "12:00"))
+    assert not overlaps(at(SUNDAY, "11:00"), at(SUNDAY, "12:00"), at(SUNDAY, "10:00"), at(SUNDAY, "11:00"))
+
+
+def test_booking_right_after_another_in_same_room_is_allowed(rooms):
+    # issue 001: R101 is taken 10:00-11:00, a new booking from 11:00 is valid
+    existing = [booking(id="old", student="s2", start="10:00", end="11:00")]
+    assert OVERLAP not in validate_booking(booking(start="11:00", end="12:00"), rooms[0], existing)
